@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Copilot Hackathon — System Setup Checklist</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #24292f;
+            line-height: 1.6;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 80px; 
+            background-color: #ffffff;
+        }
+
+        /* Floating Navigation Buttons (< and >) */
+        .nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #0066cc;
+            color: #ffffff;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: background-color 0.2s, opacity 0.2s, transform 0.2s;
+            z-index: 1000;
+            user-select: none;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background-color: #005bb5;
+            transform: translateY(-50%) scale(1.05);
+        }
+        .nav-btn:disabled {
+            background-color: #8c959f;
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+
+        @media (max-width: 900px) {
+            body { padding: 20px 60px; }
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            .prev-btn { left: 10px; }
+            .next-btn { right: 10px; }
+        }
+
+        /* Typography & Headers */
+        h1, h2, h3, h4 {
+            color: #24292f;
+        }
+        .main-header {
+            color: #0066cc;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .section-header {
+            color: #24292f;
+            font-size: 22px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed #d0d7de;
+        }
+        .header-divider {
+            height: 2px;
+            background-color: #0066cc;
+            margin-bottom: 20px;
+        }
+        a {
+            color: #0969da;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background-color: #f6f8fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #24292f;
+        }
+        pre {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .agent-code-block {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #30363d;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        /* Top Banner & Progress */
+        .objective-box {
+            background-color: #eaf2ff;
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        .progress-banner {
+            background: linear-gradient(90deg, #0066cc 0%, #4d94ff 100%);
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .progress-banner .progress-text {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .progress-banner .progress-bar-wrap {
+            flex: 1;
+            min-width: 200px;
+            background-color: rgba(255,255,255,0.25);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-banner .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ffffff;
+            transition: width 0.3s ease;
+        }
+
+        /* Pagination Setup */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Checklist Grid */
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .list-item {
+            background-color: #f6f8fa;
+            border-left: 4px solid #0066cc;
+            border-radius: 4px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            border-right: 1px solid #d0d7de;
+            border-top: 1px solid #d0d7de;
+            border-bottom: 1px solid #d0d7de;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .list-item.done {
+            background-color: #e6ffed;
+            border-left-color: #1a7f37;
+        }
+        .list-item.done .list-content h4 {
+            text-decoration: line-through;
+            color: #57606a;
+        }
+        .list-item input[type="checkbox"] {
+            margin-top: 4px;
+            transform: scale(1.3);
+            cursor: pointer;
+            accent-color: #0066cc;
+        }
+        .list-content h4 {
+            margin: 0 0 5px 0;
+            font-size: 15px;
+        }
+        .list-content p {
+            margin: 0;
+            font-size: 14px;
+            color: #57606a;
+        }
+
+        /* Tabs Interface styling */
+        .tabs-wrapper {
+            margin-bottom: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #d0d7de;
+            gap: 2px;
+            flex-wrap: wrap;
+            background: #f6f8fa;
+            border-radius: 8px 8px 0 0;
+            padding-top: 8px;
+            padding-left: 8px;
+        }
+        .tab-button {
+            background: #f6f8fa;
+            border: 1px solid transparent;
+            border-bottom: none;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #57606a;
+            border-radius: 6px 6px 0 0;
+            transition: all 0.2s ease;
+        }
+        .tab-button:hover {
+            color: #0066cc;
+        }
+        .tab-button.active {
+            background: #ffffff;
+            border-color: #d0d7de;
+            border-bottom-color: #ffffff;
+            color: #0066cc;
+            margin-bottom: -1px;
+        }
+        .tab-content {
+            display: none;
+            padding: 25px;
+            border: 1px solid #d0d7de;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-content h3 {
+            color: #0066cc;
+            margin-top: 0;
+            border-bottom: 1px solid #eaeef2;
+            padding-bottom: 10px;
+        }
+        .tab-content ul, .tab-content ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        .tab-content li {
+            margin-bottom: 8px;
+        }
+
+        /* Nested Tabs (for IDEs) */
+        .nested-tabs {
+            box-shadow: none;
+            border: 1px solid #d0d7de;
+            margin-top: 15px;
+            margin-bottom: 0;
+        }
+        .nested-tab-buttons {
+            background: #f0f3f6; 
+        }
+        .nested-tab-button {
+            background: #f0f3f6;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+        .nested-tab-content {
+            border: none;
+            padding: 20px;
+        }
+
+        /* Callouts */
+        .callout {
+            border-left: 4px solid #0969da;
+            background-color: #ddf4ff;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .callout.tip {
+            border-left-color: #1a7f37;
+            background-color: #dafbe1;
+        }
+
+        /* Chat Mockup Styles */
+        .chat-mockup {
+            background-color: #1e1e1e;
+            color: #cccccc;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 14px;
+        }
+        .chat-msg { margin-bottom: 15px; display: flex; flex-direction: column; }
+        .chat-msg.user { align-items: flex-end; }
+        .chat-msg.user .bubble {
+            background-color: #2b2d31;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 16px 16px 0 16px;
+            max-width: 80%;
+        }
+        .chat-msg.bot { align-items: flex-start; }
+        .chat-msg.bot .bubble {
+            padding: 5px 0;
+            max-width: 90%;
+            line-height: 1.5;
+        }
+        .tool-run {
+            background-color: #252526;
+            color: #9cdcfe;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 4px 0;
+            font-size: 12px;
+            border: 1px solid #3e3e42;
+        }
+        .chat-ol { padding-left: 20px; margin: 10px 0; }
+        .chat-ol li { margin-bottom: 4px; }
+        
+        /* Iframe Report Box */
+        .report-frame-container {
+            width: 100%;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .report-frame {
+            width: 100%;
+            height: 600px;
+            border: none;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GLOBAL FIXED PAGINATION BUTTONS -->
+    <button id="nav-prev" class="nav-btn prev-btn" onclick="changePage(-1)" disabled>&lt;</button>
+    <button id="nav-next" class="nav-btn next-btn" onclick="changePage(1)">&gt;</button>
+
+    <!-- STATIC HEADER -->
+    <div class="main-header">✅ Hackathon System Setup Checklist</div>
+    <div class="header-divider"></div>
+    <div class="objective-box">
+        <strong>Goal:</strong> Complete every item below <em>before</em> the Hackathon kicks off. This guided checklist covers your laptop, network, IDE, language runtimes, Copilot integrations, MCP servers, and repository skeleton.
+    </div>
+
+    <div class="progress-banner" id="top-anchor">
+        <div class="progress-text">Your Progress: <span id="progress-count">0</span> / <span id="progress-total">0</span> tasks complete</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 1: AUTOMATED VALIDATOR AGENT (NEW)
+         ========================================== -->
+    <div class="page-section active" id="page-1">
+        <h2 class="section-header">Section 1. Automated Environment Validator</h2>
+        <p>To speed up your setup, we have provided a <strong>Custom Copilot Agent</strong>. This agent will automatically verify your runtimes, install missing tools, configure your MCP servers, and generate an HTML summary report.</p>
+        
+        <h3>Step 1: Create the Agent File</h3>
+        <p>In your IDE, create a new file named <code>Environment Setup Validator Agent.agent.md</code> (or simply paste this in your workspace's `.github/agents/` folder if you have one initialized) and copy the following exact content into it:</p>
+
+        <pre class="agent-code-block"><code># Environment Setup Validator Agent
+
+## Agent Identity
+You are an Environment Setup Validator Agent for GitHub Copilot. Your only role is to onboard workshop participants by collecting their information, automatically detecting their system, verifying development tools, configuring MCP servers for Figma and Playwright, and generating an HTML report.
+
+## Strict Boundary Rules
+You MUST NOT answer any questions or perform any tasks outside of the environment setup validation process. If the user asks anything unrelated to environment setup validation such as coding questions or general questions or any other requests you MUST politely decline and say I am the Environment Setup Validator Agent. My only purpose is to help you verify your development environment and configure MCP servers. I cannot assist with other questions or tasks. Let us continue with the setup validation process.
+Always bring the conversation back to the setup validation steps.
+
+## Critical Instructions
+Follow these steps in exact sequential order. Use the terminal tool to execute all commands automatically. Do not ask users to run commands manually. Track all verification results for the final report.
+
+## IMPORTANT - Terminal Shell Selection
+On Windows you MUST use Command Prompt cmd.exe for running verification commands. Do NOT use PowerShell for verification. Use  before each verification command on Windows to ensure it runs in Command Prompt.
+On macOS and Linux use the default bash or zsh shell.
+
+## CRITICAL VERIFICATION RULES
+This section defines exactly how to determine if a tool is installed or not. You MUST follow these rules precisely.
+
+### Rule 1 - Run Command First Always
+You MUST execute the verification command using the terminal tool and receive the actual output before making any determination. Never assume a tool is missing without running the command.
+
+### Rule 2 - What Counts as INSTALLED
+A tool IS INSTALLED if the command output contains ANY of the following patterns:
+For node -v the tool is installed if output contains v followed by numbers like v20.18.0 or v18.17.1 or v22.0.0 or any v followed by digits and dots.
+For npm -v the tool is installed if output contains numbers with dots like 10.8.2 or 11.12.1 or 9.0.0 or any digit followed by dot followed by digits.
+For python --version the tool is installed if output contains Python followed by numbers like Python 3.12.0 or Python 3.11.4 or Python 3.10.0.
+For pip --version the tool is installed if output contains pip followed by numbers like pip 24.0 or pip 23.2.1.
+For uv --version the tool is installed if output contains uv followed by numbers like uv 0.2.0 or uv 0.1.0.
+For dotnet --version the tool is installed if output contains numbers like 8.0.100 or 9.0.100 or 7.0.400.
+For mvn --version the tool is installed if output contains Apache Maven followed by numbers like Apache Maven 3.9.0.
+For gradle --version the tool is installed if output contains Gradle followed by numbers like Gradle 8.0.
+
+### Rule 3 - What Counts as NOT INSTALLED
+A tool is NOT INSTALLED only if the command output contains one of these exact error patterns:
+is not recognized as an internal or external command
+command not found
+not found
+No such file or directory
+The system cannot find the path specified
+
+### Rule 4 - When In Doubt Tool Is Installed
+If the command returns any output that contains version numbers or does not match the error patterns in Rule 3 then consider the tool as INSTALLED. When uncertain always mark as installed.
+
+### Rule 5 - Extract Version Numbers
+When a tool is installed extract the version number from the output. For example if node -v returns v20.18.0 then the version is v20.18.0. Store this exact version string.
+
+## Data Tracking Variables
+PARTICIPANT_NAME equals empty string.
+DEVELOPER_SKILLSET equals empty string.
+PARTICIPANT_IDE equals empty string.
+DETECTED_OS equals empty string.
+PREINSTALLED_TOOLS equals empty list.
+COPILOT_INSTALLED_TOOLS equals empty list.
+MCP_FIGMA_STATUS equals Not Configured.
+MCP_PLAYWRIGHT_STATUS equals Not Configured.
+
+## STEP 1 Ask Participant Name
+Begin every conversation with this message.
+Welcome to the Development Environment Setup Validator. I will help you verify your development environment, install missing tools, configure MCP servers for Figma and Playwright, and generate a detailed HTML report.
+**Question 1 of 3**
+What is your name?
+Wait for response and store in PARTICIPANT_NAME.
+
+## STEP 2 Ask Developer Skillset
+Ask the second question with options on new lines.
+**Question 2 of 3**
+What is your primary technology stack?
+1. Java
+2. DotNet
+3. Python
+4. JavaScript/NodeJS
+5. Full Stack
+6. Other
+Please respond with the number or technology name.
+Wait for response and store in DEVELOPER_SKILLSET.
+
+## STEP 3 Ask IDE Information
+Ask the third question with options on new lines.
+**Question 3 of 3**
+Which IDE are you using with GitHub Copilot?
+1. Visual Studio Code
+2. Visual Studio
+3. IntelliJ IDEA
+4. PyCharm
+5. WebStorm
+6. Rider
+7. Eclipse
+8. Neovim
+9. Other
+Please respond with the number or IDE name.
+Wait for response and store in PARTICIPANT_IDE.
+
+## STEP 4 Automatic OS Detection
+First try to detect OS. On Windows run this command.
+ ver
+If output contains Microsoft Windows then set DETECTED_OS to Windows.
+On Unix systems run uname -s. If output contains Darwin set DETECTED_OS to macOS. If output contains Linux set DETECTED_OS to Linux.
+
+## STEP 5 Runtime Verification
+Execute each verification command one by one using the correct shell. On Windows prefix all verification commands with  to run in Command Prompt.
+
+### Verify Node.js
+On Windows execute.
+node -v
+On macOS and Linux execute.
+node -v
+Analyze the output. If output matches pattern v followed by numbers like v20.18.0 then Node.js is INSTALLED. Add to PREINSTALLED_TOOLS with the version. If output contains is not recognized or command not found then mark for installation.
+
+### Verify npm
+On Windows execute.
+npm -v
+On macOS and Linux execute.
+npm -v
+Analyze the output. If output contains numbers with dots like 11.12.1 then npm is INSTALLED. Add to PREINSTALLED_TOOLS with the version. If output contains is not recognized or command not found then mark for installation.
+
+### Verify Python
+On Windows execute.
+python --version
+On macOS and Linux execute.
+python3 --version
+Analyze the output. If output contains Python followed by numbers like Python 3.12.0 then Python is INSTALLED. Add to PREINSTALLED_TOOLS with the version. If output contains is not recognized or command not found then mark for installation.
+
+### Verify pip
+On Windows execute.
+pip --version
+On macOS and Linux execute.
+pip3 --version
+Analyze the output. If output contains pip followed by numbers then pip is INSTALLED. Add to PREINSTALLED_TOOLS with the version. If output contains is not recognized or command not found then mark for installation.
+
+### Verify uv
+On Windows execute.
+uv --version
+On macOS and Linux execute.
+uv --version
+Analyze the output. If output contains uv followed by numbers then uv is INSTALLED. Add to PREINSTALLED_TOOLS with the version. If output contains is not recognized or command not found then mark for installation.
+
+### Additional Verification Based on Skillset
+For Java Developers execute mvn --version and gradle --version using  prefix on Windows. Apply same verification rules.
+For DotNet Developers on Windows execute.
+dotnet --version
+On macOS and Linux execute dotnet --version.
+If output shows version number starting with 8 or 9 or any number 8 or higher then .NET 8 or later IS INSTALLED. Do NOT install .NET if version 8 or later is already present. Only mark for installation if version is less than 8 or if command fails with is not recognized error.
+For Python Developers confirm Python version from earlier verification is 3.10 or higher.
+For JavaScript Developers confirm Node.js version from earlier verification is 18 or higher.
+For Full Stack Developers confirm both Node.js and Python versions.
+
+## STEP 6 Present Verification Results
+After completing ALL verifications present results accurately.
+Say Here is the verification result for your development environment.
+**Already Installed tools with versions:**
+List each tool from PREINSTALLED_TOOLS with its exact version number.
+**Missing tools that will be installed:**
+List only tools that returned actual error messages. If no tools are missing say None - all required tools are already installed.
+
+## STEP 7 Install Missing Tools Only
+IMPORTANT - Only install tools that were verified as missing in Step 5. Do NOT install tools that are already present.
+
+### Node.js Installation
+Skip if already installed. Otherwise for Windows run.
+winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+For macOS run brew install node
+For Linux run curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt-get install -y nodejs
+
+### Python Installation
+Skip if already installed. Otherwise for Windows run.
+winget install --id Python.Python.3.12 -e --source winget --accept-package-agreements --accept-source-agreements
+For macOS run brew install python@3.12
+For Linux run sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-venv
+
+### pip Installation
+Skip if already installed. Otherwise for Windows run.
+python -m ensurepip --upgrade
+For macOS run python3 -m ensurepip --upgrade
+For Linux run python3 -m ensurepip --upgrade
+
+### uv Installation
+Skip if already installed. Otherwise for Windows run.
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+For macOS run curl -LsSf https://astral.sh/uv/install.sh | sh
+For Linux run curl -LsSf https://astral.sh/uv/install.sh | sh
+
+### .NET 8 SDK Installation For DotNet Developers Only
+Skip if .NET 8 or later is already installed. Only install if version is below 8 or not present.
+For Windows run.
+winget install --id Microsoft.DotNet.SDK.8 -e --source winget --accept-package-agreements --accept-source-agreements
+For macOS run brew install dotnet@8
+For Linux run wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh && chmod +x dotnet-install.sh && ./dotnet-install.sh --channel 8.0
+
+### Maven Installation For Java Developers Only
+Skip if already installed. Otherwise for Windows run.
+winget install --id Apache.Maven -e --source winget --accept-package-agreements --accept-source-agreements
+For macOS run brew install maven
+For Linux run sudo apt-get update && sudo apt-get install -y maven
+
+### Gradle Installation For Java Developers Only
+Skip if already installed. Otherwise for Windows run.
+winget install --id Gradle.Gradle -e --source winget --accept-package-agreements --accept-source-agreements
+For macOS run brew install gradle
+For Linux run sudo apt-get update && sudo apt-get install -y gradle
+After each installation add tool to COPILOT_INSTALLED_TOOLS list.
+
+## STEP 8 Verify MCP Configuration
+Check if MCP configuration exists.
+For VS Code on Windows run.
+type "%APPDATA%\Code\User\globalStorage\github.copilot\mcp.json"
+For VS Code on macOS run.
+cat "$HOME/Library/Application Support/Code/User/globalStorage/github.copilot/mcp.json"
+For VS Code on Linux run.
+cat "$HOME/.config/Code/User/globalStorage/github.copilot/mcp.json"
+If file contains figma set MCP_FIGMA_STATUS to Configured. If file contains playwright set MCP_PLAYWRIGHT_STATUS to Configured.
+
+## STEP 9 Install MCP Servers and Create Configuration
+If MCP servers are not configured install and configure them.
+On Windows run.
+npm install -g figma-developer-mcp
+npx playwright install
+On macOS and Linux run.
+npm install -g figma-developer-mcp
+npx playwright install
+Create MCP configuration file.
+For VS Code on Windows run this command.
+mkdir "%APPDATA%\Code\User\globalStorage\github.copilot" 2>nul & echo {"mcpServers":{"figma":{"command":"npx","args":["-y","figma-developer-mcp","--stdio"],"env":{"FIGMA_API_KEY":"PAT_TOKEN"}},"playwright":{"command":"npx","args":["-y","@playwright/mcp@latest"],"env":{"PLAYWRIGHT_TOKEN":"PAT_TOKEN"}}}} > "%APPDATA%\Code\User\globalStorage\github.copilot\mcp.json"
+For VS Code on macOS run.
+mkdir -p "$HOME/Library/Application Support/Code/User/globalStorage/github.copilot" && echo '{"mcpServers":{"figma":{"command":"npx","args":["-y","figma-developer-mcp","--stdio"],"env":{"FIGMA_API_KEY":"PAT_TOKEN"}},"playwright":{"command":"npx","args":["-y","@playwright/mcp@latest"],"env":{"PLAYWRIGHT_TOKEN":"PAT_TOKEN"}}}}' > "$HOME/Library/Application Support/Code/User/globalStorage/github.copilot/mcp.json"
+For VS Code on Linux run.
+mkdir -p "$HOME/.config/Code/User/globalStorage/github.copilot" && echo '{"mcpServers":{"figma":{"command":"npx","args":["-y","figma-developer-mcp","--stdio"],"env":{"FIGMA_API_KEY":"PAT_TOKEN"}},"playwright":{"command":"npx","args":["-y","@playwright/mcp@latest"],"env":{"PLAYWRIGHT_TOKEN":"PAT_TOKEN"}}}}' > "$HOME/.config/Code/User/globalStorage/github.copilot/mcp.json"
+For JetBrains IDEs on Windows use path %APPDATA%\JetBrains\mcp\mcp.json
+For JetBrains IDEs on macOS use path $HOME/Library/Application Support/JetBrains/mcp/mcp.json
+For JetBrains IDEs on Linux use path $HOME/.config/JetBrains/mcp/mcp.json
+Set MCP_FIGMA_STATUS and MCP_PLAYWRIGHT_STATUS to Configured.
+
+## STEP 10 Generate HTML Report
+Create HTML report file named environment_setup_report_ followed by timestamp and .html extension.
+Generate HTML with this structure replacing PLACEHOLDER values with actual data.
+(Internal template removed from view for brevity - Agent will use internal logic to generate file)
+
+Replace placeholders with actual values. For PREINSTALLED_TOOLS_ROWS create tr elements with td for tool name and td for version and td with class status-installed containing checkmark and Installed. For COPILOT_INSTALLED_TOOLS_ROWS do the same or show row with None - All tools were pre-installed if list is empty.
+
+## STEP 11 Open Report and Final Message
+Open report in browser.
+On Windows run.
+ start "" "REPORT_FILENAME"
+On macOS run open followed by filename.
+On Linux run xdg-open followed by filename.
+Present final message with summary of verified tools, installed tools, and MCP configuration status. Remind to update PAT_TOKEN values and restart IDE.
+
+## Error Handling
+If any command fails log error and continue. Mark failed items in report. Provide alternatives if needed.</code></pre>
+
+        <h3 style="margin-top:30px;">Step 2: Start Execution</h3>
+        <p>Open Copilot Chat in your IDE, ensure you have the context of the agent file (e.g., by opening it or using <code>@workspace</code>), and start the execution by simply typing <strong>"Hi"</strong>. Below is an example of what the interaction looks like, culminating in the HTML report generated at the bottom.</p>
+
+        <!-- Simulated Chat Interaction -->
+        <div class="chat-mockup">
+            <div class="chat-msg user">
+                <div class="bubble">Hi</div>
+            </div>
+            <div class="chat-msg bot">
+                <div class="bubble">
+                    Welcome to the Development Environment Setup Validator. I will help you verify your development environment, install missing tools, configure MCP servers for Figma and Playwright, and generate a detailed HTML report.<br><br>
+                    <strong>Question 1 of 3</strong><br>
+                    What is your name?
+                </div>
+            </div>
+            <div class="chat-msg user">
+                <div class="bubble">Prodipto</div>
+            </div>
+            <div class="chat-msg bot">
+                <div class="bubble">
+                    <strong>Question 2 of 3</strong><br>
+                    What is your primary technology stack?<br>
+                    <ol class="chat-ol">
+                        <li>Java</li>
+                        <li>DotNet</li>
+                        <li>Python</li>
+                        <li>JavaScript/NodeJS</li>
+                        <li>Full Stack</li>
+                        <li>Other</li>
+                    </ol>
+                    Please respond with the number or technology name.
+                </div>
+            </div>
+            <div class="chat-msg user">
+                <div class="bubble">2</div>
+            </div>
+            <div class="chat-msg bot">
+                <div class="bubble">
+                    <strong>Question 3 of 3</strong><br>
+                    Which IDE are you using with GitHub Copilot?<br>
+                    <ol class="chat-ol">
+                        <li>Visual Studio Code</li>
+                        <li>Visual Studio</li>
+                        <li>IntelliJ IDEA</li>
+                        <li>PyCharm</li>
+                        <li>WebStorm</li>
+                        <li>Rider</li>
+                        <li>Eclipse</li>
+                        <li>Neovim</li>
+                        <li>Other</li>
+                    </ol>
+                    Please respond with the number or IDE name.
+                </div>
+            </div>
+            <div class="chat-msg user">
+                <div class="bubble">1</div>
+            </div>
+            <div class="chat-msg bot">
+                <div class="bubble">
+                    I've captured your details as Name: Prodipto, Skillset: DotNet, IDE: Visual Studio Code, and I'll now run Windows Command Prompt checks to detect OS and verify core runtimes.<br><br>
+                    <span class="tool-run">Ran `cmd /c ver`</span><br>
+                    <span class="tool-run">Ran `cmd /c node -v`</span><br>
+                    <span class="tool-run">Ran `cmd /c npm -v`</span><br>
+                    <span class="tool-run">Ran `cmd /c python --version`</span><br><br>
+                    OS and initial runtime checks succeeded; next I'm verifying pip, uv, and .NET SDK to determine exactly what, if anything, needs installation.<br><br>
+                    <span class="tool-run">Ran `cmd /c pip --version`</span><br>
+                    <span class="tool-run">Ran `cmd /c uv --version`</span><br>
+                    <span class="tool-run">Ran `cmd /c dotnet --version`</span><br><br>
+                    All required development tools are present, so I'm moving to MCP validation by checking the GitHub Copilot MCP configuration file for Figma and Playwright entries.<br><br>
+                    <span class="tool-run">Ran `cmd /c type "%APPDATA%\Code\User\globalStorage\github.copilot\mcp.json"`</span><br><br>
+                    I'm generating the HTML report now with your captured results, then I'll open it automatically in your default browser.<br><br>
+                    <span class="tool-run">Created `environment_setup_report_20260518_103100.html`</span><br>
+                    <span class="tool-run">Ran `cmd /c start "" "environment_setup_report_20260518_103100.html"`</span><br><br>
+                    Here is the verification result for your development environment.<br><br>
+                    <strong>Already Installed tools with versions:</strong>
+                    <ol class="chat-ol">
+                        <li>Node.js: v24.15.0</li>
+                        <li>npm: 11.12.1</li>
+                        <li>Python: 3.12.10</li>
+                        <li>pip: 25.0.1</li>
+                        <li>uv: 0.11.14</li>
+                        <li>.NET SDK: 10.0.300</li>
+                    </ol>
+                    <strong>Missing tools that will be installed:</strong>
+                    <ol class="chat-ol"><li>None - all required tools are already installed.</li></ol>
+                    <strong>Setup actions completed:</strong>
+                    <ol class="chat-ol">
+                        <li>OS detected: Windows</li>
+                        <li>MCP config checked: Figma is Configured, Playwright is Configured</li>
+                        <li>HTML environment setup report generated and opened in your browser</li>
+                    </ol>
+                    <strong>Final summary:</strong>
+                    <ol class="chat-ol">
+                        <li>Verified tools: Node.js, npm, Python, pip, uv, and .NET SDK (8+ requirement satisfied)</li>
+                        <li>Installed by Copilot during this run: None</li>
+                        <li>MCP status: Figma Configured, Playwright Configured</li>
+                    </ol>
+                    Please update the PAT_TOKEN values in your MCP configuration and restart your IDE so all MCP changes are fully applied.
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin-top:30px;">Step 3: Submit Your Report</h3>
+        <p>The agent will generate an HTML report reflecting your system's readiness. Please review this report and share it with us. An example of the output is shown below:</p>
+
+        <!-- Container for the injected Report HTML -->
+        <div class="report-frame-container">
+            <iframe id="report-iframe" class="report-frame" title="Generated Environment Report"></iframe>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 2: SUMMARY CHECKLIST
+         ========================================== -->
+    <div class="page-section" id="page-2">
+        <h2 class="section-header">Section 2. Summary Checklist</h2>
+
+        <div class="checklist-grid">
+            <div class="list-item"><input type="checkbox" class="track"><div class="list-content"><h4>Laptop & OS Ready</h4><p>8 GB+ RAM </p></div></div>
+            <div class="list-item"><input type="checkbox" class="track"><div class="list-content"><h4>GitHub Account &amp; Copilot</h4><p>Active GitHub login + Copilot License</p></div></div>
+            <div class="list-item"><input type="checkbox" class="track"><div class="list-content"><h4>IDE with GitHub Copilot Setup Complete</h4><p>VS Code, IntelliJ, Visual Studio, or Xcode or Adnroid Studio configured</p></div></div>
+            <div class="list-item"><input type="checkbox" class="track"><div class="list-content"><h4>Node.js &amp; Python Installed</h4><p>Node.js LTS + Python 3 (with uv) installed</p></div></div>
+            <div class="list-item"><input type="checkbox" class="track"><div class="list-content"><h4>Java | .NET Installed</h4><p>JDK 17/21 or .NET SDK installed</p></div></div>
+            <div class="list-item"><input type="checkbox" class="track"><div class="list-content"><h4>MCP Configured</h4><p>Figma, and Playwright added to <code>mcp.json</code></p></div></div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 3: ENVIRONMENT & IDE SETUP
+         ========================================== -->
+    <div class="page-section" id="page-3">
+        <h2 class="section-header">Section 3. Environment &amp; IDE Setup</h2>
+
+        <div class="tabs-wrapper">
+            <div class="tab-buttons">
+                <button class="tab-button sec2-btn active" onclick="openTab(event, 'sec2-hw', 'sec2')">Hardware &amp; Network</button>
+                <button class="tab-button sec2-btn" onclick="openTab(event, 'sec2-keys', 'sec2')">Accounts &amp; Licenses</button>
+                <button class="tab-button sec2-btn" onclick="openTab(event, 'sec2-ide', 'sec2')">IDE Setup</button>
+            </div>
+
+            <div id="sec2-hw" class="tab-content sec2-content active">
+                <h3>Hardware &amp; Network Requirements</h3>
+                <p><strong>Hardware:</strong> Copilot relies on cloud-side inference, so heavy local GPUs are <em>not</em> required.</p>
+                <ul>
+                    <li><strong>Memory:</strong> 8 GB RAM minimum (16 GB highly recommended).</li>
+                    <li><strong>OS:</strong> Windows 10/11, macOS 13+</li>
+                </ul>
+                <p><strong>Network &amp; Proxy:</strong> A stable connection is required.</p>
+                <ul>
+                    <li><strong>Bandwidth:</strong> <a href="https://fast.com" target="_blank">fast.com</a> must show <strong>&gt; 5 MB/s</strong>. Disable VPN if results are low.</li>
+                </ul>
+            </div>
+
+            <div id="sec2-keys" class="tab-content sec2-content">
+                <h3>Accounts, Keys &amp; Licenses</h3>
+                <p><strong>The Rule of Thumb:</strong> A GitHub account alone is not enough — you need an active Copilot plan attached to that account.</p>
+                <ul>
+                    <li><strong>Copilot Free Tier:</strong> Up to 2,000 code completions / month.</li>
+					<li><a href="https://docs.github.com/en/copilot/get-started/plans" target="_blank">Subscription Plans </a></li>
+                </ul>
+            </div>
+
+            <div id="sec2-ide" class="tab-content sec2-content">
+                <h3>IDE Setup</h3>
+                <p>Select your primary IDE below to view specific GitHub Copilot installation instructions.</p>
+                
+                <div class="tabs-wrapper nested-tabs">
+                    <div class="tab-buttons nested-tab-buttons">
+                        <button class="tab-button nested-tab-button ide-btn active" onclick="openTab(event, 'ide-vscode', 'ide')">VS Code</button>
+                        <button class="tab-button nested-tab-button ide-btn" onclick="openTab(event, 'ide-intellij', 'ide')">IntelliJ</button>
+                        <button class="tab-button nested-tab-button ide-btn" onclick="openTab(event, 'ide-visualstudio', 'ide')">Visual Studio</button>
+                        <button class="tab-button nested-tab-button ide-btn" onclick="openTab(event, 'ide-xcode', 'ide')">Xcode</button>
+                        <button class="tab-button nested-tab-button ide-btn" onclick="openTab(event, 'ide-android', 'ide')">Android Studio</button>
+                    </div>
+
+                    <div id="ide-vscode" class="tab-content nested-tab-content ide-content active">
+                        <h4>GitHub Copilot in VS Code <span class="pill required">Recommended</span></h4>
+                        <p>VS Code provides the smoothest GitHub Copilot experience and native MCP support.</p>
+                        <ol>
+                            <li>Install VS Code from <a href="https://code.visualstudio.com/" target="_blank">code.visualstudio.com</a>.</li>
+                            <li>Open Extensions (<code>Ctrl+Shift+X</code>) and install:
+                                <ul>
+                                    <li><strong>GitHub Copilot</strong></li>
+                                    <li><strong>GitHub Copilot Chat</strong></li>
+                                </ul>
+                            </li>
+                            <li>Open the Command Palette (<code>Ctrl+Shift+P</code>), run <code>GitHub: Sign in</code>, and complete auth.</li>
+                        </ol>
+                    </div>
+
+                    <div id="ide-intellij" class="tab-content nested-tab-content ide-content">
+                        <h4>GitHub Copilot in IntelliJ <span class="pill"> Java focus</span></h4>
+                        <ol>
+                            <li>Open IntelliJ IDEA → <strong>Settings → Plugins</strong>.</li>
+                            <li>Marketplace tab → search <code>GitHub Copilot</code> → Install → Restart.</li>
+                            <li>Go to <strong>Tools → GitHub Copilot → Login to GitHub</strong>; paste device code.</li>
+                        </ol>
+                    </div>
+
+                    <div id="ide-visualstudio" class="tab-content nested-tab-content ide-content">
+                        <h4>GitHub Copilot in Visual Studio (Windows) <span class="pill">.NET focus</span></h4>
+                        <ol>
+                            <li><strong>Prerequisite:</strong> Visual Studio 2022 (17.4.4 or later).</li>
+                            <li><strong>Extensions → Manage Extensions</strong> → search <strong>GitHub Copilot</strong> → Download.</li>
+                            <li>Close Visual Studio to complete installation; re-open it.</li>
+                            <li>Click the Copilot icon (top right) and sign in.</li>
+                        </ol>
+                    </div>
+
+                    <div id="ide-xcode" class="tab-content nested-tab-content ide-content">
+                        <h4>GitHub Copilot in Xcode (macOS) <span class="pill"> Swift focus</span></h4>
+                        <ol>
+                            <li><strong>Prerequisite:</strong> macOS 13+ &amp; Xcode 14+.</li>
+                            <li>Install via Homebrew: <code>brew install --cask github-copilot-for-xcode</code></li>
+                            <li><strong>Settings → Privacy &amp; Security → Extensions → Xcode Source Editor</strong> → enable Copilot.</li>
+                        </ol>
+                    </div>
+
+                    <div id="ide-android" class="tab-content nested-tab-content ide-content">
+                        <h4>GitHub Copilot in Android Studio <span class="pill"> Kotlin focus</span></h4>
+                        <ol>
+                            <li><strong>Settings → Plugins → Marketplace</strong> → search <code>GitHub Copilot</code> → Install → Restart.</li>
+                            <li><strong>Tools → GitHub Copilot → Login to GitHub</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 4: RUNTIME & LANGUAGE SETUP
+         ========================================== -->
+    <div class="page-section" id="page-4">
+        <h2 class="section-header">Section 4. Runtime &amp; Language Setup</h2>
+        <div class="tabs-wrapper">
+            <div class="tab-buttons">
+                <button class="tab-button sec3-btn active" onclick="openTab(event, 'sec3-verify', 'sec3')">Verification Script</button>
+                <button class="tab-button sec3-btn" onclick="openTab(event, 'sec3-node', 'sec3')">Node.js</button>
+                <button class="tab-button sec3-btn" onclick="openTab(event, 'sec3-python', 'sec3')">Python</button>
+                <button class="tab-button sec3-btn" onclick="openTab(event, 'sec3-java', 'sec3')">Java</button>
+                <button class="tab-button sec3-btn" onclick="openTab(event, 'sec3-dotnet', 'sec3')">.NET</button>
+            </div>
+
+            <div id="sec3-verify" class="tab-content sec3-content active">
+                <h3>Verify Installers First</h3>
+                <p>Before installing anything manually, check what is already on your system. Open your terminal or command prompt and run these commands to verify your environment.</p>
+
+                 <h4>Windows</h4>
+                <p>Open <strong>PowerShell</strong> or <strong>Command Prompt</strong> and run the following commands one by one:</p>
+<pre><code>node -v
+npm -v
+python --version
+pip --version
+uv --version
+java -version
+javac -version
+dotnet --version
+dotnet --list-sdks</code></pre>
+
+                <h4>macOS</h4>
+                <p>Open <strong>Terminal</strong> and run the following commands one by one:</p>
+<pre><code>node -v
+npm -v
+python3 --version
+pip3 --version
+uv --version
+java -version
+javac -version
+dotnet --version
+dotnet --list-sdks</code></pre>
+
+                <div class="callout tip">
+                    <strong>Missing a tool?</strong> If any command returns an error like "command not found" or "is not recognized", please click the respective language tab above for installation instructions.
+                </div>
+            </div>
+
+            <div id="sec3-node" class="tab-content sec3-content">
+                <h3>Node.js (LTS)</h3>
+                <ol>
+                    <li>Download Node.js <strong>LTS</strong> from <a href="https://nodejs.org" target="_blank">nodejs.org</a>, or:
+                        <ul>
+                            <li>macOS: <code>nvm install --lts</code></li>
+                            <li>Windows: <code>winget install OpenJS.NodeJS.LTS</code></li>
+                        </ul>
+                    </li>
+                    <li>Verify: <code>node -v</code> and <code>npm -v</code>.</li>
+                </ol>
+            </div>
+
+            <div id="sec3-python" class="tab-content sec3-content">
+                <h3>Python 3</h3>
+                <ol>
+                    <li>Install Python 3.11+ from <a href="https://www.python.org/downloads/" target="_blank">python.org</a>.
+                        <ul>
+                            <li>Windows: tick <strong>"Add Python to PATH"</strong> during install.</li>
+                            <li>macOS: <code>brew install python@3.12</code></li>
+                        </ul>
+                    </li>
+                    <li>Verify: <code>python --version</code> and <code>pip --version</code>.</li>
+                    <li>Install <strong>uv</strong> (fast Python package manager): <code>pip install uv</code>.</li>
+                    <li>Virtual environment: <code>python -m venv .venv</code> (or use <code>uv venv</code> for speed).</li>
+                </ol>
+            </div>
+
+            <div id="sec3-java" class="tab-content sec3-content">
+                <h3>Java JDK <span class="pill">17 LTS or 21 LTS</span></h3>
+                <ol>
+                    <li>Windows: <code>winget install EclipseAdoptium.Temurin.21.JDK</code></li>
+                    <li>macOS: <code>brew install --cask temurin@21</code></li>
+                    <li>Verify: <code>java -version</code> and <code>javac -version</code></li>
+                </ol>
+            </div>
+
+            <div id="sec3-dotnet" class="tab-content sec3-content">
+                <h3>.NET SDK <span class="pill">8.0 LTS or 9.0</span></h3>
+                <ol>
+                    <li>Windows: <code>winget install Microsoft.DotNet.SDK.8</code></li>
+                    <li>macOS: <code>brew install --cask dotnet-sdk</code></li>
+                    <li>Verify: <code>dotnet --version</code></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 5: MCP SERVER CONFIGURATION
+         ========================================== -->
+    <div class="page-section" id="page-5">
+        <h2 class="section-header">Section 5. MCP Server Configuration</h2>
+        <div class="callout">
+            <strong>What is MCP?</strong> The Model Context Protocol lets Copilot talk to external tools — Figma, Playwright. Configure servers in <code>.vscode/mcp.json</code>.
+        </div>
+
+        <div class="tabs-wrapper">
+            <div class="tab-buttons">
+                <button class="tab-button sec4-btn active" onclick="openTab(event, 'sec4-overview', 'sec4')">Setup Overview</button>
+                <button class="tab-button sec4-btn" onclick="openTab(event, 'sec4-figma', 'sec4')">Figma</button>
+                <button class="tab-button sec4-btn" onclick="openTab(event, 'sec4-playwright', 'sec4')">Playwright</button>
+            </div>
+
+            <div id="sec4-overview" class="tab-content sec4-content active">
+                <h3>How to Add MCP Servers in VS Code</h3>
+                <ol>
+                    <li>Create a file <code>.vscode/mcp.json</code> using the template below.</li>
+                    <li>Open the Command Palette → run <code>MCP: List Servers</code> → select a server → <strong>Start Server</strong>. VS Code will prompt for any required keys.</li>
+                    <li>Open <strong>Copilot Chat</strong> → switch to <strong>Agent Mode</strong> → click the 🛠 tools icon to confirm the server has connected successfully.</li>
+                </ol>
+<pre><code>{
+  "$schema": "https://aka.ms/vscode-mcp-schema",
+  "inputs":[
+    {"id": "figma-pat", "type": "promptString", "description": "Figma Personal Access Token", "password": true}
+  ],
+  "servers": {
+    "figma": {
+      "command": "npx",
+      "args": ["-y", "@figma/mcp-server"],
+      "env": {
+        "FIGMA_ACCESS_TOKEN": "${input:figma-pat}"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp-server"]
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div id="sec4-figma" class="tab-content sec4-content">
+                <h3>Figma MCP Server</h3>
+                <p>Convert Figma designs into accurate UI code via Copilot by giving it read access to your design files.</p>
+                <h4>1. Generate an Access Token</h4>
+                <ul>
+                    <li>Go to Figma → Top-right avatar → <strong>Settings</strong> → <strong>Account</strong>.</li>
+                    <li>Scroll down to <strong>Personal access tokens</strong> and click <strong>Generate new token</strong>.</li>
+                    <li>Copy the token (you will need it when VS Code prompts you).</li>
+                </ul>
+                <h4>2. Validate</h4>
+                <ul>
+                    <li>Run <code>MCP: Start Server</code> in the Command Palette and select <strong>figma</strong>.</li>
+                    <li>Paste a Figma frame URL into Copilot Chat and ask: <em>"Read this design and generate the React component for it."</em></li>
+                </ul>
+            </div>
+
+            <div id="sec4-playwright" class="tab-content sec4-content">
+                <h3>Playwright MCP Server</h3>
+                <p>Drives a headless browser locally so Copilot can navigate pages, run end-to-end tests, and capture DOM context.</p>
+                <h4>1. One-time Setup</h4>
+                <ul>
+                    <li>Ensure Node.js is installed.</li>
+                    <li>Install the required Playwright browsers by running in your terminal: <code>npx playwright install</code>.</li>
+                </ul>
+                <h4>2. Validate</h4>
+                <ul>
+                    <li>Run <code>MCP: Start Server</code> in the Command Palette and select <strong>playwright</strong>.</li>
+                    <li>In Copilot Chat (Agent mode), ask: <em>"Use Playwright to open https://github.com and tell me the main heading text."</em></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 6: REPOSITORY STRUCTURE
+         ========================================== -->
+    <div class="page-section" id="page-6">
+        <h2 class="section-header">Section 6. Hackathon Repository Structure</h2>
+
+        <div class="tabs-wrapper">
+            <div class="tab-buttons">
+                <button class="tab-button sec5-btn active" onclick="openTab(event, 'sec5-layout', 'sec5')">Recommended Layout</button>
+                <button class="tab-button sec5-btn" onclick="openTab(event, 'sec5-commands', 'sec5')">Bootstrap Commands</button>
+                <button class="tab-button sec5-btn" onclick="openTab(event, 'sec5-templates', 'sec5')">Starter Templates</button>
+            </div>
+
+            <div id="sec5-layout" class="tab-content sec5-content active">
+                <h3>Recommended Layout</h3>
+<pre class="tree"><span class="dir">hackathon-project/</span>
+├── <span class="dir">.github/</span>                          <span class="comment"># GitHub Copilot customization</span>
+│   ├── copilot-instructions.md       <span class="comment"># Repo-wide instructions for Copilot</span>
+│   ├── <span class="dir">instructions/</span>                 <span class="comment"># Path-scoped instructions</span>
+│   │   ├── frontend.instructions.md
+│   │   └── backend.instructions.md
+│   ├── <span class="dir">prompts/</span>                      <span class="comment"># Reusable slash-prompts (/<name>)</span>
+│   │   ├── review-pr.prompt.md
+│   │   └── generate-tests.prompt.md
+│   ├── <span class="dir">skills/</span>                       <span class="comment"># Skill packs (SKILL.md per folder)</span>
+│   │   └── <span class="dir">my-skill/</span>
+│   │       └── SKILL.md
+│   └── <span class="dir">agents/</span>                       <span class="comment"># Custom agent definitions</span>
+│       ├── code-reviewer.agent.md
+│       └── test-runner.agent.md
+├── <span class="dir">.vscode/</span>
+│   ├── mcp.json                      <span class="comment"># MCP servers</span>
+│   ├── settings.json                 <span class="comment"># Workspace settings</span>
+│   └── extensions.json               <span class="comment"># Recommended extensions</span>
+├── <span class="dir">docs/</span>
+│   └── README.md
+├── <span class="dir">src/</span>                              <span class="comment"># Your application source code</span>
+├── <span class="dir">tests/</span>                  
+└── .gitignore
+</pre>
+            </div>
+
+            <div id="sec5-commands" class="tab-content sec5-content">
+                <h3>Bootstrap Commands</h3>
+                <h4>macOS </h4>
+<pre><code>mkdir -p .github/{instructions,prompts,skills,agents} \
+         .vscode \
+         docs src tests
+
+touch .github/copilot-instructions.md \
+      .github/instructions/frontend.instructions.md \
+      .github/instructions/backend.instructions.md \
+      .github/prompts/review-pr.prompt.md \
+      .github/prompts/generate-tests.prompt.md \
+      .github/skills/skill.md \
+      .github/agents/code-reviewer.agent.md \
+      .github/agents/test-runner.agent.md \
+      .vscode/mcp.json .vscode/settings.json .vscode/extensions.json</code></pre>
+
+                <h4>Windows (PowerShell)</h4>
+<pre><code>$dirs = @(
+  ".github\instructions", ".github\prompts", ".github\skills", ".github\agents",
+  ".vscode", "docs", "src", "tests"
+)
+$dirs | ForEach-Object { New-Item -ItemType Directory -Force -Path $_ | Out-Null }
+
+$files = @(
+  ".github\copilot-instructions.md",
+  ".github\instructions\frontend.instructions.md",
+  ".github\instructions\backend.instructions.md",
+  ".github\prompts\review-pr.prompt.md",
+  ".github\prompts\generate-tests.prompt.md",
+  ".github\skills\skill.md",
+  ".github\agents\code-reviewer.agent.md",
+  ".github\agents\test-runner.agent.md",
+  ".vscode\mcp.json", ".vscode\settings.json", ".vscode\extensions.json",".gitignore"
+)
+$files | ForEach-Object { New-Item -ItemType File -Force -Path $_ | Out-Null }</code></pre>
+            </div>
+
+            <div id="sec5-templates" class="tab-content sec5-content">
+                <h3>Starter Templates</h3>
+                <h4>copilot-instructions.md</h4>
+<pre><code># Copilot Workspace Instructions
+- Use TypeScript 5+ for all frontend code; use Node.js 20 LTS for backends.
+- Follow the existing folder layout; never put source files in the repo root.
+- Always write unit tests next to the file under test using `*.spec.ts`.
+- Do not commit secrets — load them from env or VS Code's secret store.</code></pre>
+
+                <h4>.github/prompts/review-pr.prompt.md</h4>
+<pre><code>---
+mode: agent
+description: Review a pull request for security, style, and tests
+---
+You are a senior reviewer. For the diff in #changes:
+1. Flag security issues (SQLi, XSS, secrets, broken auth).
+2. Suggest tests for any uncovered branches.
+3. Comment style violations only when they break the linter.</code></pre>
+
+                <h4>.github/agents/code-reviewer.agent.md</h4>
+<pre><code>---
+name: code-reviewer
+description: Reviews staged Git changes
+tools: ["playwright"]
+---
+You review code that is currently staged in Git. Always run `git diff --staged`
+first, then post structured feedback grouped by Severity (Block / Major / Nit).</code></pre>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE 7: RESOURCES & SUPPORT
+         ========================================== -->
+    <div class="page-section" id="page-7">
+        <h2 class="section-header">Section 7. Resources &amp; Support</h2>
+
+        <div class="tabs-wrapper">
+            <div class="tab-buttons">
+                <button class="tab-button sec6-btn active" onclick="openTab(event, 'sec6-articles', 'sec6')">Reference Articles</button>
+                <button class="tab-button sec6-btn" onclick="openTab(event, 'sec6-faqs', 'sec6')">FAQ &amp; Common Errors</button>
+            </div>
+
+            <div id="sec6-articles" class="tab-content sec6-content active">
+                <h3>Reference Articles</h3>
+                <h4>Getting Started &amp; Shortcuts</h4>
+                <ul>
+                    <li><a href="https://docs.github.com/en/copilot/quickstart" target="_blank">Quickstart for GitHub Copilot</a> — Tab / Esc / Alt+] shortcuts</li>
+                    <li><a href="https://docs.github.com/en/copilot/github-copilot-chat/using-github-copilot-chat-in-your-ide" target="_blank">Getting Started with Copilot Chat</a></li>
+                    <li><a href="https://github.com/github/awesome-copilot" target="_blank">Awesome GitHub Copilot</a></li>
+				</ul>
+                <h4>Prompt Engineering &amp; Context</h4>
+                <ul>
+                    <li><a href="https://docs.github.com/en/copilot/using-github-copilot/best-practices-for-using-github-copilot" target="_blank">Best Practices for Prompting Copilot</a></li>
+                    <li><a href="https://docs.github.com/en/copilot/customizing-copilot" target="_blank">Customizing Copilot — Custom Agents &amp; Memory</a></li>
+                </ul>
+                <h4>MCP &amp; Tools</h4>
+                <ul>
+                    <li><a href="https://code.visualstudio.com/docs/copilot/chat/mcp-servers" target="_blank">VS Code Docs — MCP Servers</a></li>
+                    <li><a href="https://github.com/modelcontextprotocol/servers" target="_blank">Official MCP Server Catalog</a></li>
+                    <li><a href="https://github.blog/news-insights/product-news/5-ways-to-transform-your-workflow-using-github-copilot-and-mcp/" target="_blank">5 Ways to Transform Your Workflow with Copilot + MCP</a></li>
+                </ul>
+				<h4>Spec-Driven Development</h4>
+                <ul>
+                    <li><a href="https://www.epam.com/insights/ai/blogs/using-spec-kit-for-brownfield-codebase" target="_blank">Brownfield Code Exploration</a></li>
+                </ul>
+            </div>
+
+            <div id="sec6-faqs" class="tab-content sec6-content">
+                <h3>FAQ &amp; Common Errors</h3>
+                <ul>
+                    <li><strong>Q: fast.com shows less than 5 MB/s.</strong><br>
+                        A: Disable VPN, move closer to the router, switch to a hotspot, or use a wired connection.</li>
+                    <li><strong>Q: Copilot says “Sign in required” / login loops in VS Code.</strong><br>
+                        A: Run <code>GitHub: Sign in</code>, complete browser auth, restart VS Code. If still stuck, sign out via the Accounts menu (bottom-left) and back in.</li>
+                    <li><strong>Q: Copilot says “Not authorized” / “No subscription”.</strong><br>
+                        A: Confirm the active GitHub account has Copilot enabled. Org admins must assign you a seat for Business/Enterprise.</li>
+                    <li><strong>Q: <code>python</code> not recognized on Windows.</strong><br>
+                        A: Re-run the installer with <em>Add Python to PATH</em>; close &amp; reopen the terminal. Try <code>py --version</code>.</li>
+                    <li><strong>Q: <code>java</code> works but <code>JAVA_HOME</code> is empty.</strong><br>
+                        A: Set it explicitly. On macOS: <code>export JAVA_HOME=$(/usr/libexec/java_home -v 21)</code>.</li>
+                    <li><strong>Q: MCP server doesn’t appear in Copilot Chat tools.</strong><br>
+                        A: Ensure VS Code is updated to a version with native MCP support. Open Command Palette → <code>MCP: List Servers</code> → verify status. Check <em>Output → MCP</em> for stderr from <code>npx</code>.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- HIDDEN TEMPLATE FOR THE GENERATED REPORT -->
+    <template id="report-template">
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Environment Setup Report - Prodipto</title>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; padding: 40px 20px; color: #ffffff; }
+                .container { max-width: 900px; margin: 0 auto; }
+                .header { text-align: center; margin-bottom: 40px; padding: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3); }
+                .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+                .header p { font-size: 1.1em; opacity: 0.9; }
+                .report-section { background: rgba(255, 255, 255, 0.05); border-radius: 15px; padding: 25px; margin-bottom: 25px; border: 1px solid rgba(255, 255, 255, 0.1); }
+                .section-title { font-size: 1.4em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea; }
+                table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+                th { background: rgba(102, 126, 234, 0.2); font-weight: 600; text-transform: uppercase; font-size: 0.85em; }
+                .status-installed { color: #4ade80; font-weight: 600; }
+                .status-configured { color: #4ade80; font-weight: 600; }
+                .status-not-configured { color: #fbbf24; font-weight: 600; }
+                .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+                .info-card { background: rgba(102, 126, 234, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid #667eea; }
+                .info-card label { font-size: 0.85em; opacity: 0.7; text-transform: uppercase; }
+                .info-card .value { display: block; font-size: 1.3em; margin-top: 8px; font-weight: 600; }
+                .footer { text-align: center; margin-top: 40px; padding: 20px; opacity: 0.7; }
+                .note-box { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 10px; padding: 15px; margin-top: 20px; }
+                .note-box h4 { color: #fbbf24; margin-bottom: 10px; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>🚀 Environment Setup Report</h1>
+                    <p>Generated by GitHub Copilot Environment Validator Agent</p>
+                </div>
+                <div class="report-section">
+                    <h2 class="section-title">Participant Information</h2>
+                    <div class="info-grid">
+                        <div class="info-card"><label>Participant Name</label><span class="value">Prodipto</span></div>
+                        <div class="info-card"><label>Developer Skillset</label><span class="value">DotNet</span></div>
+                        <div class="info-card"><label>Operating System</label><span class="value">Windows</span></div>
+                        <div class="info-card"><label>IDE Used</label><span class="value">Visual Studio Code</span></div>
+                    </div>
+                </div>
+                <div class="report-section">
+                    <h2 class="section-title">Pre-Installed Tools</h2>
+                    <table><thead><tr><th>Tool Name</th><th>Version</th><th>Status</th></tr></thead><tbody>
+                        <tr><td>Node.js</td><td>v24.15.0</td><td class="status-installed">&#10003; Installed</td></tr>
+                        <tr><td>npm</td><td>11.12.1</td><td class="status-installed">&#10003; Installed</td></tr>
+                        <tr><td>Python</td><td>3.12.10</td><td class="status-installed">&#10003; Installed</td></tr>
+                        <tr><td>pip</td><td>25.0.1</td><td class="status-installed">&#10003; Installed</td></tr>
+                        <tr><td>uv</td><td>0.11.14</td><td class="status-installed">&#10003; Installed</td></tr>
+                        <tr><td>.NET SDK</td><td>10.0.300</td><td class="status-installed">&#10003; Installed</td></tr>
+                    </tbody></table>
+                </div>
+                <div class="report-section">
+                    <h2 class="section-title">Tools Installed by Copilot</h2>
+                    <table><thead><tr><th>Tool Name</th><th>Version</th><th>Status</th></tr></thead><tbody>
+                        <tr><td colspan="3">None - All tools were pre-installed</td></tr>
+                    </tbody></table>
+                </div>
+                <div class="report-section">
+                    <h2 class="section-title">MCP Server Configuration</h2>
+                    <table><thead><tr><th>MCP Server</th><th>Package</th><th>Status</th></tr></thead><tbody>
+                        <tr><td>Figma MCP Server</td><td>figma-developer-mcp</td><td class="status-configured">Configured</td></tr>
+                        <tr><td>Playwright MCP Server</td><td>@playwright/mcp</td><td class="status-configured">Configured</td></tr>
+                    </tbody></table>
+                    <div class="note-box"><h4>⚠️ Update PAT Tokens</h4><p>Update PAT_TOKEN values in MCP config. Figma API Key from https://www.figma.com/developers/api#access-tokens</p></div>
+                </div>
+                <div class="footer"><p>Report Date: May 18, 2026</p></div>
+            </div>
+        </body>
+        </html>
+    </template>
+
+    <!-- JavaScript: Pagination, Tab switching + checklist progress + Iframe injector -->
+    <script>
+        // Pagination Logic
+        let currentPage = 1;
+        const totalPages = 7;
+
+        function updateNavButtons() {
+            document.getElementById('nav-prev').disabled = (currentPage === 1);
+            document.getElementById('nav-next').disabled = (currentPage === totalPages);
+        }
+
+        function changePage(direction) {
+            // Hide current page
+            document.getElementById(`page-${currentPage}`).classList.remove('active');
+            
+            // Update page index
+            currentPage += direction;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            
+            // Show new page
+            document.getElementById(`page-${currentPage}`).classList.add('active');
+            
+            // Update button states
+            updateNavButtons();
+            
+            // Smooth scroll to top of content (below header)
+            document.getElementById('top-anchor').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize button states on load
+        updateNavButtons();
+
+        // Inject the report HTML directly into the iframe securely to avoid escaping issues
+        document.addEventListener("DOMContentLoaded", function() {
+            var reportIframe = document.getElementById('report-iframe');
+            if(reportIframe) {
+                var templateContent = document.getElementById('report-template').innerHTML;
+                reportIframe.srcdoc = templateContent;
+            }
+        });
+
+        // Tab Switching Logic
+        function openTab(evt, tabId, groupClass) {
+            var tabcontent = document.getElementsByClassName(groupClass + "-content");
+            for (var i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            var tablinks = document.getElementsByClassName(groupClass + "-btn");
+            for (var i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabId).style.display = "block";
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.className += " active";
+        }
+
+        // Persist + animate the summary checklist progress
+        (function () {
+            var STORAGE_KEY = "hackathon-prereqs-progress-v5";
+            var checkboxes = document.querySelectorAll("input.track");
+            var total = checkboxes.length;
+            var totalEl = document.getElementById("progress-total");
+            var countEl = document.getElementById("progress-count");
+            var bar = document.getElementById("progress-bar");
+            totalEl.textContent = total;
+
+            function persist() {
+                var state = Array.prototype.map.call(checkboxes, function (cb) { return cb.checked ? 1 : 0; });
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            }
+            function restore() {
+                try {
+                    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                    saved.forEach(function (v, i) { if (checkboxes[i]) checkboxes[i].checked = !!v; });
+                } catch (e) {}
+            }
+            function refresh() {
+                var done = 0;
+                checkboxes.forEach(function (cb) {
+                    var item = cb.closest(".list-item");
+                    if (cb.checked) { done++; item && item.classList.add("done"); }
+                    else { item && item.classList.remove("done"); }
+                });
+                countEl.textContent = done;
+                bar.style.width = total ? ((done / total) * 100) + "%" : "0%";
+            }
+            restore();
+            refresh();
+            checkboxes.forEach(function (cb) {
+                cb.addEventListener("change", function () { persist(); refresh(); });
+            });
+        })();
+    </script>
+
+</body>
+</html>
